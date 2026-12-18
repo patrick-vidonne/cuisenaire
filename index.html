@@ -4,23 +4,35 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cuisenaire</title>
-  <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      font-family: system-ui, sans-serif;
-      background: #f7f5f0;
-      color: #222;
-    }
-    p { font-size: 1.5rem; }
-  </style>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/app.js" defer></script>
 </head>
 <body>
-  <main>
-    <h1>Cuisenaire</h1>
-    <p>Le jeu arrive bientôt.</p>
+  <header class="consigne" aria-live="polite">
+    <svg class="picto" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <rect x="4" y="30" width="12" height="12" rx="2"/>
+      <rect x="4" y="17" width="24" height="12" rx="2"/>
+      <rect x="4" y="4" width="36" height="12" rx="2"/>
+    </svg>
+    <p id="texte-consigne">Voici tes réglettes.</p>
+  </header>
+
+  <main class="espace">
+    <section class="travail" aria-label="Plan de travail">
+      <div class="zone zone-modele">
+        <span class="etiquette">Modèle</span>
+        <div class="emplacement" id="modele"></div>
+      </div>
+      <div class="zone zone-ligne">
+        <span class="etiquette">Ta ligne</span>
+        <div class="emplacement" id="ligne"></div>
+      </div>
+    </section>
+
+    <section class="reserve" aria-labelledby="titre-reserve">
+      <h2 id="titre-reserve" class="etiquette">Réserve</h2>
+      <ul id="reserve" class="liste-reglettes"></ul>
+    </section>
   </main>
 </body>
 </html>
