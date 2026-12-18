@@ -24,8 +24,16 @@
         <div class="emplacement" id="modele"></div>
       </div>
       <div class="zone zone-ligne">
-        <span class="etiquette">Ta ligne</span>
-        <div class="emplacement" id="ligne"></div>
+        <span class="etiquette" id="titre-ligne">Ta ligne</span>
+        <div class="emplacement" id="ligne">
+          <ul class="ligne-reglettes" id="ligne-reglettes" aria-labelledby="titre-ligne"></ul>
+          <button type="button" class="case-poser" id="case-poser" aria-disabled="true"
+                  aria-label="Poser ici la réglette choisie">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -34,5 +42,7 @@
       <ul id="reserve" class="liste-reglettes"></ul>
     </section>
   </main>
+
+  <p id="annonce" class="visuellement-cache" aria-live="polite"></p>
 </body>
 </html>
