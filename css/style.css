@@ -41,6 +41,32 @@ body {
   font-weight: 600;
 }
 
+.consigne .progression {
+  margin: 0 0 0 auto;
+  font-size: 1.1rem;
+  color: var(--texte-doux);
+  white-space: nowrap;
+}
+
+.bouton-principal {
+  padding: 0.75rem 1.5rem;
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.bouton-principal:focus-visible {
+  outline: 3px solid var(--texte);
+  outline-offset: 3px;
+}
+
+.bouton-principal[hidden] { display: none; }
+
 .picto {
   width: 3rem;
   height: 3rem;
@@ -92,6 +118,32 @@ body {
   align-items: center;
 }
 
+/* Le modèle et la ligne partent du même bord gauche, à la même échelle :
+   on compare les longueurs d'un coup d'œil. */
+.emplacement { position: relative; }
+
+.reglette.modele-reglette {
+  cursor: default;
+}
+
+/* Repère : trait vertical à la longueur du modèle, sur la ligne.
+   Il rend un dépassement visible, sans message d'erreur. */
+.repere {
+  position: absolute;
+  top: 0.2rem;
+  bottom: 0.2rem;
+  left: calc(0.5rem + var(--u) * var(--cible, 0) - 1.5px);
+  border-left: 3px dashed var(--texte-doux);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Exercice réussi : la ligne est figée jusqu'à l'exercice suivant. */
+body.reussi .reserve .reglette,
+body.reussi .ligne-reglettes .reglette {
+  cursor: default;
+}
+
 /* Ligne : les réglettes se posent bout à bout depuis la gauche, sans espace. */
 .ligne-reglettes {
   list-style: none;
@@ -117,7 +169,9 @@ body {
   padding: 0;
   display: grid;
   place-items: center;
-  background: transparent;
+  position: relative;
+  z-index: 2;  /* au-dessus du repère */
+  background: var(--zone);
   border: 2px dashed var(--bord-zone);
   border-radius: 4px;
   color: var(--bord-zone);
@@ -141,6 +195,9 @@ body {
 }
 
 .case-poser[hidden] { display: none; }
+
+/* Ligne vide : la case occupe la place de la première réglette. */
+.ligne-reglettes:empty + .case-poser { margin-left: 0; }
 
 /* Réserve : les réglettes en escalier, de 1 à 10. */
 .liste-reglettes {

@@ -8,13 +8,16 @@
   <script src="js/app.js" defer></script>
 </head>
 <body>
-  <header class="consigne" aria-live="polite">
+  <header class="consigne">
+    <!-- Pictogramme « composer » : deux réglettes bout à bout valent la longue. -->
     <svg class="picto" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-      <rect x="4" y="30" width="12" height="12" rx="2"/>
-      <rect x="4" y="17" width="24" height="12" rx="2"/>
-      <rect x="4" y="4" width="36" height="12" rx="2"/>
+      <rect x="4" y="10" width="40" height="11" rx="2"/>
+      <rect x="4" y="27" width="16" height="11" rx="2"/>
+      <rect x="20" y="27" width="24" height="11" rx="2"/>
     </svg>
-    <p id="texte-consigne">Voici tes réglettes.</p>
+    <p id="texte-consigne" aria-live="polite"></p>
+    <p id="progression" class="progression"></p>
+    <button type="button" id="suivant" class="bouton-principal" hidden>Exercice suivant</button>
   </header>
 
   <main class="espace">
@@ -26,6 +29,7 @@
       <div class="zone zone-ligne">
         <span class="etiquette" id="titre-ligne">Ta ligne</span>
         <div class="emplacement" id="ligne">
+          <div class="repere" id="repere" aria-hidden="true"></div>
           <ul class="ligne-reglettes" id="ligne-reglettes" aria-labelledby="titre-ligne"></ul>
           <button type="button" class="case-poser" id="case-poser" aria-disabled="true"
                   aria-label="Poser ici la réglette choisie">
