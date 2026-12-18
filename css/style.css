@@ -9,6 +9,8 @@
   --texte-doux: #555555;
   --bord-zone: #cfcac0;
   --bord-reglette: #4d4d4d;
+  --accent: #1f5fae;
+  --accent-doux: #eaf1fa;
 }
 
 * { box-sizing: border-box; }
@@ -90,6 +92,56 @@ body {
   align-items: center;
 }
 
+/* Ligne : les réglettes se posent bout à bout depuis la gauche, sans espace. */
+.ligne-reglettes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+}
+
+.ligne-reglettes li { display: flex; }
+
+/* Pendant un glisser, la ligne survolée s'éclaire pour montrer où la réglette ira. */
+.emplacement.survol {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent-doux);
+}
+
+/* Case « poser ici » : marque le bout de la ligne, active seulement quand une réglette est choisie. */
+.case-poser {
+  width: var(--u);
+  height: var(--u);
+  margin-left: calc(var(--u) * 0.25);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 2px dashed var(--bord-zone);
+  border-radius: 4px;
+  color: var(--bord-zone);
+  cursor: default;
+}
+
+.case-poser svg {
+  width: 60%;
+  height: 60%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.case-poser[aria-disabled="false"] {
+  border: 3px solid var(--accent);
+  color: var(--accent);
+  background: var(--accent-doux);
+  cursor: pointer;
+}
+
+.case-poser[hidden] { display: none; }
+
 /* Réserve : les réglettes en escalier, de 1 à 10. */
 .liste-reglettes {
   list-style: none;
@@ -106,9 +158,51 @@ body {
   display: block;
   width: calc(var(--u) * var(--valeur));
   height: var(--u);
+  padding: 0;
   background: var(--couleur);
   border: 2px solid var(--bord-reglette);
   border-radius: 4px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.reglette:focus-visible,
+.case-poser:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Réglette choisie (mode clic puis clic) : un cadre épais, sans animation. */
+.reglette[aria-pressed="true"] {
+  outline: 4px solid var(--texte);
+  outline-offset: 3px;
+}
+
+/* Copie qui suit le pointeur pendant un glisser. */
+.reglette.fantome {
+  position: fixed;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0.9;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+  cursor: grabbing;
+}
+
+body.en-glisser,
+body.en-glisser * { cursor: grabbing; }
+
+.visuellement-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* Couleurs Cuisenaire standard, légèrement adoucies pour limiter la charge visuelle. */
