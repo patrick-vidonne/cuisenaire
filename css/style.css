@@ -11,6 +11,16 @@
   --bord-reglette: #4d4d4d;
   --accent: #1f5fae;
   --accent-doux: #eaf1fa;
+  --reussite: #2e7d46;
+  --reussite-doux: #edf6ef;
+}
+
+/* Changements d'état en fondu lent ; rien ne bouge si le système demande de réduire les animations. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 
 * { box-sizing: border-box; }
@@ -74,6 +84,39 @@ body {
   fill: none;
   stroke: var(--texte);
   stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.picto-reussite {
+  stroke: var(--reussite);
+  stroke-width: 3.5;
+}
+
+svg[hidden] { display: none; }
+
+/* Indication neutre sous la ligne : texte gris, flèche, aucune couleur d'alerte. */
+.indication {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+  margin: 0.5rem 0 0;
+  font-size: 1.25rem;
+  color: var(--texte-doux);
+}
+
+.indication:not(.visible) { visibility: hidden; }
+
+.picto-indication {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* Espace : plan de travail à gauche, réserve toujours à droite. */
@@ -136,6 +179,17 @@ body {
   border-left: 3px dashed var(--texte-doux);
   pointer-events: none;
   z-index: 1;
+}
+
+/* Exercice réussi : la ligne se teinte doucement de vert. */
+#ligne {
+  transition: border-color 400ms ease, background-color 400ms ease;
+}
+
+body.reussi #ligne {
+  border-style: solid;
+  border-color: var(--reussite);
+  background: var(--reussite-doux);
 }
 
 /* Exercice réussi : la ligne est figée jusqu'à l'exercice suivant. */
@@ -240,6 +294,8 @@ body.reussi .ligne-reglettes .reglette {
 /* Copie qui suit le pointeur pendant un glisser. */
 .reglette.fantome {
   position: fixed;
+  left: 0;
+  top: 0;
   z-index: 10;
   pointer-events: none;
   opacity: 0.9;

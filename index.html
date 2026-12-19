@@ -10,10 +10,15 @@
 <body>
   <header class="consigne">
     <!-- Pictogramme « composer » : deux réglettes bout à bout valent la longue. -->
-    <svg class="picto" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+    <svg class="picto" id="picto-composer" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
       <rect x="4" y="10" width="40" height="11" rx="2"/>
       <rect x="4" y="27" width="16" height="11" rx="2"/>
       <rect x="20" y="27" width="24" height="11" rx="2"/>
+    </svg>
+    <!-- Pictogramme « réussi » : une coche dans un cercle. -->
+    <svg class="picto picto-reussite" id="picto-reussite" viewBox="0 0 48 48" aria-hidden="true" focusable="false" hidden>
+      <circle cx="24" cy="24" r="19"/>
+      <path d="M15 24.5l6 6 12-13"/>
     </svg>
     <p id="texte-consigne" aria-live="polite"></p>
     <p id="progression" class="progression"></p>
@@ -38,6 +43,13 @@
             </svg>
           </button>
         </div>
+        <!-- Indication neutre (jamais d'erreur en rouge) : la place est réservée pour que rien ne bouge. -->
+        <p class="indication" id="indication">
+          <svg class="picto-indication" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12h14M13 6l6 6-6 6"/>
+          </svg>
+          <span id="texte-indication"></span>
+        </p>
       </div>
     </section>
 

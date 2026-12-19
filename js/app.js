@@ -38,6 +38,10 @@ function manipulable() {
 
 const el = {
   consigne: document.getElementById("texte-consigne"),
+  pictoComposer: document.getElementById("picto-composer"),
+  pictoReussite: document.getElementById("picto-reussite"),
+  indication: document.getElementById("indication"),
+  texteIndication: document.getElementById("texte-indication"),
   progression: document.getElementById("progression"),
   suivant: document.getElementById("suivant"),
   modele: document.getElementById("modele"),
@@ -62,6 +66,22 @@ function longueurLigne() {
 function annoncer(texte) {
   el.annonce.textContent = "";
   requestAnimationFrame(() => { el.annonce.textContent = texte; });
+}
+
+/* Indication neutre sous la ligne : dit quoi faire, jamais « erreur ». */
+function indiquer(texte) {
+  el.texteIndication.textContent = texte;
+  el.indication.classList.add("visible");
+  annoncer(texte);
+}
+
+function effacerIndication() {
+  el.indication.classList.remove("visible");
+  el.texteIndication.textContent = "";
+}
+
+function mouvementReduit() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 function creerBouton(valeur, source, libelle) {
@@ -114,13 +134,18 @@ function afficherModele() {
 }
 
 function afficherExercice() {
-  document.body.classList.toggle("reussi", etat.reussi || etat.fini);
+  const bienJoue = etat.reussi || etat.fini;
+  document.body.classList.toggle("reussi", bienJoue);
+  // Sur un SVG, « hidden » n'est pas une propriété : on passe par l'attribut.
+  el.pictoComposer.toggleAttribute("hidden", bienJoue);
+  el.pictoReussite.toggleAttribute("hidden", !bienJoue);
+  effacerIndication();
   if (etat.fini) {
-    el.consigne.textContent = "Tu as fini la séance.";
+    el.consigne.textContent = "Tu as fini la séance. Bravo !";
     el.progression.textContent = `${NB_EXERCICES} exercices sur ${NB_EXERCICES}`;
     el.suivant.textContent = "Recommencer";
   } else if (etat.reussi) {
-    el.consigne.textContent = "C'est juste : ta ligne est aussi longue que le modèle.";
+    el.consigne.textContent = "C'est juste !";
     el.suivant.textContent = etat.exercice + 1 < NB_EXERCICES
       ? "Exercice suivant" : "Terminer la séance";
   } else {
@@ -159,9 +184,10 @@ function verifierReussite() {
 function ajouter(valeur) {
   if (!manipulable()) return false;
   if (longueurLigne() + valeur > LONGUEUR_MAX) {
-    annoncer("Ta ligne est pleine.");
+    indiquer("Ta ligne est pleine. Retire une réglette.");
     return false;
   }
+  effacerIndication();
   etat.ligne.push(valeur);
   afficherLigne();
   annoncer(`Réglette ${valeur} posée. Ta ligne mesure ${longueurLigne()}.`);
@@ -172,6 +198,7 @@ function ajouter(valeur) {
 function retirer(index) {
   if (!manipulable()) return;
   const [valeur] = etat.ligne.splice(index, 1);
+  effacerIndication();
   afficherLigne();
   annoncer(`Réglette ${valeur} retirée. Ta ligne mesure ${longueurLigne()}.`);
   verifierReussite();
@@ -205,7 +232,7 @@ function passerALaSuite() {
 function poserLaChoisie() {
   if (!manipulable()) return;
   if (etat.choisie === null) {
-    annoncer("Choisis d'abord une réglette dans la réserve.");
+    indiquer("Choisis d'abord une réglette dans la réserve.");
     return;
   }
   ajouter(etat.choisie);
@@ -262,7 +289,7 @@ function estSurLaLigne(evenement) {
     && evenement.clientY >= zone.top && evenement.clientY <= zone.bottom;
 }
 
-function commencerGlisser(evenement) {
+function commencerGlisser() {
   const rect = glisser.bouton.getBoundingClientRect();
   const fantome = document.createElement("div");
   fantome.className = "reglette fantome";
@@ -274,7 +301,8 @@ function commencerGlisser(evenement) {
   document.body.classList.add("en-glisser");
   if (glisser.source === "ligne") glisser.bouton.style.visibility = "hidden";
   glisser.fantome = fantome;
-  glisser.decalage = { x: evenement.clientX - rect.left, y: evenement.clientY - rect.top };
+  // Décalage mesuré au point d'appui : la réglette reste « tenue » là où on l'a attrapée.
+  glisser.decalage = { x: glisser.depart.x - rect.left, y: glisser.depart.y - rect.top };
 }
 
 function deplacerFantome(evenement) {
@@ -284,11 +312,29 @@ function deplacerFantome(evenement) {
 }
 
 function terminerGlisser() {
-  glisser.fantome?.remove();
-  glisser.bouton.style.visibility = "";
   document.body.classList.remove("en-glisser");
   el.emplacementLigne.classList.remove("survol");
   glisser = null;
+}
+
+/* La réglette revient doucement à sa place (300 ms), puis la copie disparaît. */
+const DUREE_RETOUR = 300;
+
+function renvoyerFantome(fantome, bouton) {
+  const fin = () => {
+    fantome.remove();
+    bouton.style.visibility = "";
+  };
+  if (mouvementReduit() || !bouton.isConnected) {
+    fin();
+    return;
+  }
+  const cible = bouton.getBoundingClientRect();
+  fantome.getBoundingClientRect();  // fixe la position de départ avant de lancer la transition
+  fantome.style.transition = `left ${DUREE_RETOUR}ms ease-out, top ${DUREE_RETOUR}ms ease-out`;
+  fantome.style.left = `${cible.left}px`;
+  fantome.style.top = `${cible.top}px`;
+  setTimeout(fin, DUREE_RETOUR + 50);
 }
 
 document.addEventListener("pointerdown", (evenement) => {
@@ -313,7 +359,7 @@ document.addEventListener("pointermove", (evenement) => {
       evenement.clientY - glisser.depart.y);
     if (distance < SEUIL_GLISSER) return;
     glisser.actif = true;
-    commencerGlisser(evenement);
+    commencerGlisser();
   }
   deplacerFantome(evenement);
 });
@@ -325,16 +371,31 @@ document.addEventListener("pointerup", (evenement) => {
     return;
   }
   const surLaLigne = estSurLaLigne(evenement);
-  const { source, valeur, index } = glisser;
+  const { source, valeur, index, bouton, fantome } = glisser;
   terminerGlisser();
-  if (source === "reserve" && surLaLigne) ajouter(valeur);
-  if (source === "ligne" && !surLaLigne) retirer(index);
+  if (source === "reserve") {
+    if (surLaLigne && ajouter(valeur)) {
+      fantome.remove();
+    } else {
+      if (!surLaLigne) indiquer("Pose la réglette sur ta ligne.");
+      renvoyerFantome(fantome, bouton);  // retour doux dans la réserve
+    }
+  } else if (surLaLigne) {
+    renvoyerFantome(fantome, bouton);    // lâchée sur la ligne : elle reprend sa place
+  } else {
+    fantome.remove();
+    retirer(index);                      // sortie de la ligne : retirée
+  }
   ignorerClic = true;
   setTimeout(() => { ignorerClic = false; }, 0);
 });
 
 document.addEventListener("pointercancel", () => {
-  if (glisser) terminerGlisser();
+  if (!glisser) return;
+  const { fantome, bouton } = glisser;
+  terminerGlisser();
+  if (fantome) renvoyerFantome(fantome, bouton);
+  else bouton.style.visibility = "";
 });
 
 afficherReserve();
